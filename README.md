@@ -31,12 +31,28 @@
 
 <br/>
 
+<div align="center">
+
+### 🔴 Live Demo
+
+| App | Link |
+|---|---|
+| 🖥️ **Main App (Upload / Analyze)** | **https://ai-data-scientist-agent-production.up.railway.app** |
+| 📊 **ML Dashboard (Streamlit)** | **https://ai-data-scientist-agent-production-17de.up.railway.app** |
+
+<sub>Start at the Main App link — upload a CSV, paste your own Groq API key, and the dashboard link opens automatically once analysis completes.</sub>
+
+</div>
+
+<br/>
+
 > **The core idea:** the LLM never touches a single number. All profiling, cleaning, encoding, scaling, training, and scoring is done by deterministic Python (pandas / scikit-learn). The Agno + Groq agent is only ever handed *finished results* and asked to explain them in plain language — with a template-based fallback if no key is provided or the AI call fails.
 
 <br/>
 
 ## 📚 Table of Contents
 
+- [🔴 Live Demo](#-live-demo)
 - [✨ Overview](#-overview)
 - [🖼️ Live Demo Walkthrough](#️-live-demo-walkthrough)
 - [🏗️ Architecture](#️-architecture)
