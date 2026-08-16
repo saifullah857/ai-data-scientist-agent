@@ -354,11 +354,42 @@ docker compose up --build -d
 
 Starts two containers — `flask` (`:5000`) and `streamlit` (`:8501`) — sharing named volumes for `uploads/` and `outputs/`. A commented-out `redis` / `worker` block is included for the future Celery/RQ upgrade path.
 
-**Ship a public demo:**
-1. Push to GitHub.
-2. Deploy on a VPS (DigitalOcean / Hetzner / Lightsail) with `docker compose up --build -d` — simplest, since Compose shares the filesystem natively between the two services.
-3. Put **nginx** or **Caddy** in front for HTTPS + routing.
-4. Set `FLASK_ENV=production`, a strong `SECRET_KEY`, and `STREAMLIT_URL` to the public dashboard URL.
+<br/>
+
+## 🌐 Sharing a Live Demo Link
+
+There are two supported paths, depending on whether you want a quick shareable link or a real production deployment.
+
+### Option A — One-click PaaS demo (Railway / Render), ~10 minutes
+
+`docker-compose.yml`'s two-service split needs a filesystem shared *between* services, which most free PaaS tiers don't support cleanly. `run_single_service.py` solves this by running **both** Flask and Streamlit inside a single process/container — Streamlit as a background subprocess, Flask in the foreground on a production WSGI server (`waitress`). Same filesystem, zero shared-volume config needed. This has been tested end-to-end (upload → analyze → dashboard link) and works.
+
+**Railway:**
+1. Push the repo to GitHub.
+2. [railway.app](https://railway.app) → New Project → Deploy from GitHub repo. `railway.json` in the repo root sets the start command automatically (`python run_single_service.py`).
+3. In the service's **Settings → Networking**, generate a public domain for the default port (this is your Flask URL), *then* add a **second** public domain mapped to port `8501` (this is your Streamlit dashboard URL) — Railway supports multiple public domains per service, one per internal port.
+4. Set `STREAMLIT_URL` to the second domain's URL so the "open dashboard" link in the Flask UI points somewhere reachable.
+5. Done — share the first (Flask) URL.
+
+**Render:**
+1. Push to GitHub, then New → Blueprint, pointing at `render.yaml` in the repo root (auto-configures build/start commands and a persistent disk for `outputs/`).
+2. Render's free tier exposes only one public port per service, so the in-app "Dashboard" link (port 8501) **won't** be separately reachable unless you upgrade to expose an extra port — fine for judging the Flask flow end-to-end, but mention this if you want the Streamlit tabs visible too. Railway is the better free option if you want both URLs public.
+
+### Option B — VPS + Docker Compose, most reliable
+
+Best if you want both services properly public, independently restartable, and closer to how you'd actually run this in production.
+
+```bash
+# on the VPS (DigitalOcean / Hetzner / Lightsail, etc.)
+git clone <your-repo-url> ai-data-scientist
+cd ai-data-scientist
+cp .env.example .env
+nano .env   # set SECRET_KEY, FLASK_ENV=production, STREAMLIT_URL, etc.
+
+docker compose up --build -d
+```
+
+Put **nginx** or **Caddy** in front for HTTPS + routing (Compose shares the filesystem between the two containers natively, so no proxy tricks are needed for that part — just TLS termination and routing `/` → `:5000`, a subdomain or path → `:8501`).
 
 <br/>
 
