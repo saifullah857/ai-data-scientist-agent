@@ -1,0 +1,63 @@
+version: "3.9"
+
+services:
+  flask:
+    build: .
+    command: ["python", "-m", "backend.app"]
+    ports:
+      - "${FLASK_PORT:-5000}:5000"
+    environment:
+      - FLASK_ENV=${FLASK_ENV:-production}
+      - FLASK_HOST=0.0.0.0
+      - FLASK_PORT=5000
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - STREAMLIT_URL=http://localhost:${STREAMLIT_PORT:-8501}
+      - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-50}
+      - UPLOAD_DIR=/app/uploads
+      - OUTPUT_DIR=/app/outputs
+      - CORS_ENABLED=${CORS_ENABLED:-false}
+      - GROQ_MODEL=${GROQ_MODEL:-llama-3.3-70b-versatile}
+    volumes:
+      - shared-uploads:/app/uploads
+      - shared-outputs:/app/outputs
+    restart: unless-stopped
+
+  streamlit:
+    build: .
+    command:
+      [
+        "streamlit", "run", "streamlit_app/app.py",
+        "--server.port", "8501",
+        "--server.address", "0.0.0.0",
+        "--server.headless", "true",
+      ]
+    ports:
+      - "${STREAMLIT_PORT:-8501}:8501"
+    environment:
+      - OUTPUT_DIR=/app/outputs
+      - UPLOAD_DIR=/app/uploads
+    volumes:
+      - shared-uploads:/app/uploads
+      - shared-outputs:/app/outputs
+    depends_on:
+      - flask
+    restart: unless-stopped
+
+  # --- Future: background job worker + Redis (see README) ---
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"
+  #
+  # worker:
+  #   build: .
+  #   command: ["celery", "-A", "backend.worker", "worker", "--loglevel=info"]
+  #   depends_on:
+  #     - redis
+  #   volumes:
+  #     - shared-uploads:/app/uploads
+  #     - shared-outputs:/app/outputs
+
+volumes:
+  shared-uploads:
+  shared-outputs:

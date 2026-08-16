@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}AI Data Scientist Agent &mdash; Upload{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Turn a CSV into a trained, explained ML model.</h1>
+    <p class="hero-sub">
+        Upload your dataset, bring your own Groq API key, and let the agent
+        profile, clean, analyze, and model your data &mdash; then explain
+        what it found.
+    </p>
+</section>
+
+<section class="card upload-card">
+    <h2>1. Upload your dataset</h2>
+
+    <div id="dropzone" class="dropzone">
+        <p class="dropzone-label">Drag &amp; drop a CSV file here, or click to browse</p>
+        <p class="dropzone-hint">Maximum file size: {{ max_upload_mb }} MB</p>
+        <input type="file" id="csv-input" accept=".csv" hidden>
+    </div>
+    <p id="file-status" class="file-status"></p>
+
+    <h2>2. Your Groq API key</h2>
+    <p class="field-hint">
+        Used only for this analysis session. Never stored, never logged,
+        never sent anywhere except directly to power your AI agent's reasoning.
+    </p>
+    <input
+        type="password"
+        id="groq-api-key"
+        class="text-input"
+        placeholder="gsk_...">
+
+    <h2>3. Target column</h2>
+    <p class="field-hint">Upload a CSV first to choose which column to predict.</p>
+    <select id="target-column" class="text-input" disabled>
+        <option value="">Upload a dataset to see columns</option>
+    </select>
+
+    <button id="start-analysis-btn" class="btn-primary" disabled>
+        Start AI Analysis
+    </button>
+
+    <p id="status-message" class="status-message"></p>
+    <a id="dashboard-link" href="{{ streamlit_url }}" target="_blank" rel="noopener" class="dashboard-link" style="display:none;">
+        Open ML Dashboard &rarr;
+    </a>
+</section>
+
+<section class="card info-card">
+    <h2>What happens next</h2>
+    <ol class="pipeline-steps">
+        <li>Profiling &amp; data quality checks</li>
+        <li>Automated EDA</li>
+        <li>Preprocessing (imputation, encoding, scaling)</li>
+        <li>Problem type detection (classification / regression)</li>
+        <li>Training and comparing multiple models</li>
+        <li>Selecting the best model &amp; explaining results</li>
+    </ol>
+    <p class="field-hint">
+        Full results, charts, and the prediction interface open in the
+        <strong>ML Dashboard</strong> (Streamlit), available once an analysis completes.
+    </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}
